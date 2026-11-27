@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080817">
+<title>NEON TIME — Stopwatch & Converter</title>
+<style>
+:root{color-scheme:dark;--bg:#080817;--panel:#111126;--panel2:#171733;--text:#f4f3ff;--muted:#9998bb;--cyan:#35f2ff;--pink:#ff3bd4;--purple:#9b6bff;--line:rgba(133,122,255,.22);--glow:0 0 22px rgba(53,242,255,.18)}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% 0%,rgba(112,54,210,.22),transparent 38%),radial-gradient(ellipse at 90% 30%,rgba(0,205,230,.12),transparent 34%),var(--bg);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--text);padding:28px 16px 42px}
+.wrap{width:min(960px,100%);margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:28px}.brand{font-weight:900;letter-spacing:.16em;font-size:14px}.brand span{color:var(--cyan);text-shadow:0 0 12px var(--cyan)}.tag{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:8px 12px}
+h1{font-size:clamp(30px,6vw,52px);line-height:1.04;margin:0 0 10px;letter-spacing:-.04em}.gradient{background:linear-gradient(90deg,var(--cyan),#b79aff 55%,var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}.sub{color:var(--muted);margin:0 0 26px}
+.tabs{display:flex;gap:8px;margin-bottom:18px;background:rgba(17,17,38,.8);padding:6px;border:1px solid var(--line);border-radius:14px;width:max-content;max-width:100%}.tab{border:0;background:transparent;color:var(--muted);padding:11px 18px;border-radius:10px;font-weight:700;cursor:pointer}.tab.active{background:linear-gradient(100deg,rgba(53,242,255,.16),rgba(255,59,212,.12));color:var(--text);box-shadow:inset 0 0 0 1px rgba(53,242,255,.28)}
+.panel{background:linear-gradient(145deg,rgba(22,22,48,.96),rgba(12,12,29,.96));border:1px solid var(--line);border-radius:22px;padding:clamp(18px,4vw,32px);box-shadow:0 20px 60px rgba(0,0,0,.28),var(--glow)}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}.section-head h2{margin:0;font-size:18px}.eyebrow{font-size:11px;letter-spacing:.15em;color:var(--cyan);font-weight:800}
+.clock{font-variant-numeric:tabular-nums;text-align:center;font-size:clamp(42px,10vw,82px);font-weight:800;letter-spacing:-.055em;margin:24px 0 8px;text-shadow:0 0 24px rgba(53,242,255,.25)}.clock .ms{color:var(--cyan)}.clock-label{text-align:center;color:var(--muted);font-size:12px;letter-spacing:.2em;text-transform:uppercase}
+.actions{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:26px 0 30px}.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:12px 22px;border-radius:12px;font-weight:800;cursor:pointer;transition:.18s transform,.18s box-shadow,.18s opacity}.btn:hover{transform:translateY(-2px);box-shadow:0 0 20px rgba(53,242,255,.15)}.btn:focus-visible,.tab:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}.primary{background:linear-gradient(100deg,#087e91,#5b39ad);border-color:rgba(53,242,255,.5);box-shadow:0 0 20px rgba(53,242,255,.16)}.pink{border-color:rgba(255,59,212,.45);color:#ff9dea}.btn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+.laps-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.laps-head h3{font-size:13px;margin:0;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}.clear{border:0;background:none;color:var(--pink);font-weight:700;cursor:pointer}.lap-list{list-style:none;margin:0;padding:0;max-height:220px;overflow:auto}.lap-list li{display:grid;grid-template-columns:1fr 1fr 1fr;padding:11px 4px;border-top:1px solid rgba(133,122,255,.13);font-variant-numeric:tabular-nums;font-size:13px}.lap-list li span:nth-child(2){text-align:center;color:var(--cyan)}.lap-list li span:last-child{text-align:right;color:var(--muted)}.empty{color:var(--muted);text-align:center;padding:18px 0;font-size:13px}
+.converter-grid{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:end}.field label{display:block;color:var(--muted);font-size:12px;margin:0 0 8px}.field input,.field select{width:100%;background:#09091b;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:14px;font-size:16px;min-width:0}.field input{font-variant-numeric:tabular-nums}.swap{height:48px;width:48px;border-radius:14px;border:1px solid rgba(255,59,212,.35);background:rgba(255,59,212,.08);color:var(--pink);font-size:20px;cursor:pointer}.result{margin-top:18px;padding:18px;border:1px solid rgba(53,242,255,.22);background:rgba(53,242,255,.055);border-radius:14px}.result small{color:var(--muted);display:block;margin-bottom:7px}.result strong{font-size:clamp(20px,4vw,28px);color:var(--cyan);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.converter-actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}.quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}.chip{font-size:12px;color:#c5c2e8;background:rgba(155,107,255,.1);border:1px solid rgba(155,107,255,.24);padding:7px 10px;border-radius:999px;cursor:pointer}.hidden{display:none!important}.foot{text-align:center;color:#777696;font-size:12px;margin-top:22px}.note{color:var(--muted);font-size:12px;margin-top:14px;line-height:1.5}
+@media(max-width:560px){body{padding:20px 12px 30px}.top{margin-bottom:24px}.tag{font-size:10px}.tabs{width:100%}.tab{flex:1;padding:11px 8px}.converter-grid{grid-template-columns:1fr;gap:10px}.swap{justify-self:center;transform:rotate(90deg);height:40px;width:40px}.clock{margin-top:32px}.panel{border-radius:18px}.lap-list li{font-size:12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><div class="brand">✦ <span>NEON</span> TIME</div><div class="tag">PRECISION TOOLS · v1.0</div></header>
+  <h1>Make every <span class="gradient">second count.</span></h1>
+  <p class="sub">A sleek stopwatch and time converter, built for your everyday timing needs.</p>
+  <nav class="tabs" aria-label="Tools">
+    <button class="tab active" id="stopwatchTab" type="button">⏱ Stopwatch</button>
+    <button class="tab" id="converterTab" type="button">⇄ Time converter</button>
+  </nav>
+
+  <main>
+    <section class="panel" id="stopwatchPanel">
+      <div class="section-head"><div><div class="eyebrow">LIVE CHRONOMETER</div><h2>Stopwatch</h2></div><div class="tag" id="status">READY</div></div>
+      <div class="clock" aria-live="off"><span id="hours">00</span>:<span id="minutes">00</span>:<span id="seconds">00</span><span class="ms">.<span id="centis">00</span></span></div>
+      <div class="clock-label">Hours&nbsp;&nbsp; : &nbsp;&nbsp;Minutes&nbsp;&nbsp; : &nbsp;&nbsp;Seconds&nbsp;&nbsp; . &nbsp;&nbsp;1/100 sec</div>
+      <div class="actions">
+        <button class="btn primary" id="startBtn" type="button">▶ Start</button>
+        <button class="btn" id="lapBtn" type="button" disabled>＋ Lap</button>
+        <button class="btn pink" id="resetBtn" type="button">↺ Reset</button>
+      </div>
+      <div class="laps-head"><h3>Lap history</h3><button class="clear" id="clearLaps" type="button">Clear laps</button></div>
+      <ol class="lap-list" id="lapList"><li class="empty-row"><span class="empty" style="grid-column:1/-1;text-align:center">Your lap times will appear here.</span></li></ol>
+      <p class="note">The stopwatch uses a high-resolution clock, so it stays accurate even if the browser tab is briefly inactive.</p>
+    </section>
+
+    <section class="panel hidden" id="converterPanel">
+      <div class="section-head"><div><div class="eyebrow">INSTANT CALCULATOR</div><h2>Time converter</h2></div><div class="tag">LIVE CONVERSION</div></div>
+      <div class="converter-grid">
+        <div class="field"><label for="amount">Amount</label><input id="amount" type="number" min="0" step="any" value="90" inputmode="decimal"></div>
+        <div class="field"><label for="fromUnit">From</label><select id="fromUnit">
+          <option value="ms">Milliseconds</option><option value="s" selected>Seconds</option><option value="min">Minutes</option><option value="h">Hours</option><option value="day">Days</option><option value="week">Weeks</option>
+        </select></div>
+        <button class="swap" id="swapBtn" type="button" aria-label="Swap units">⇄</button>
+        <div class="field"><label for="toUnit">To</label><select id="toUnit"><option value="ms">Milliseconds</option><option value="s">Seconds</option><option value="min" selected>Minutes</option><option value="h">Hours</option><option value="day">Days</option><option value="week">Weeks</option></select></div>
+      </div>
+      <div class="result"><small>CONVERTED VALUE</small><strong id="resultValue">1.5 minutes</strong></div>
+      <div class="converter-actions"><button class="btn primary" id="copyBtn" type="button">▣ Copy result</button><button class="btn" id="resetConverter" type="button">↺ Reset values</button></div>
+      <div class="quick"><button class="chip" data-value="60" data-from="s" data-to="min">60 sec → 1 min</button><button class="chip" data-value="3600" data-from="s" data-to="h">3600 sec → 1 hr</button><button class="chip" data-value="1" data-from="day" data-to="h">1 day → 24 hr</button><button class="chip" data-value="1000" data-from="ms" data-to="s">1000 ms → 1 sec</button></div>
+      <p class="note">Conversions use exact unit relationships: 1 minute = 60 seconds, 1 hour = 3,600 seconds, and 1 day = 24 hours.</p>
+    </section>
+  </main>
+  <footer class="foot">NEON TIME · Made to keep you on track.</footer>
+</div>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const swTab=$('stopwatchTab'), cvTab=$('converterTab'), swPanel=$('stopwatchPanel'), cvPanel=$('converterPanel');
+  function show(which){const isSw=which==='sw';swPanel.classList.toggle('hidden',!isSw);cvPanel.classList.toggle('hidden',isSw);swTab.classList.toggle('active',isSw);cvTab.classList.toggle('active',!isSw)}
+  swTab.addEventListener('click',()=>show('sw'));cvTab.addEventListener('click',()=>show('cv'));
+
+  let running=false, startedAt=0, elapsed=0, raf=0, lastLap=0, lapCount=0;
+  const pad=n=>String(n).padStart(2,'0');
+  function format(ms){const total=Math.floor(ms);const h=Math.floor(total/3600000),m=Math.floor(total/60000)%60,s=Math.floor(total/1000)%60,cs=Math.floor(total/10)%100;return {h:pad(h),m:pad(m),s:pad(s),cs:pad(cs)}}
+  function draw(){const t=format(elapsed+(running?performance.now()-startedAt:0));$('hours').textContent=t.h;$('minutes').textContent=t.m;$('seconds').textContent=t.s;$('centis').textContent=t.cs}
+  function tick(){draw();if(running)raf=requestAnimationFrame(tick)}
+  function start(){if(running){elapsed+=performance.now()-startedAt;running=false;cancelAnimationFrame(raf);$('startBtn').textContent='▶ Resume';$('status').textContent='PAUSED'}else{startedAt=performance.now();running=true;$('startBtn').textContent='Ⅱ Pause';$('status').textContent='RUNNING';raf=requestAnimationFrame(tick)}$('lapBtn').disabled=!running;draw()}
+  function reset(){running=false;cancelAnimationFrame(raf);elapsed=0;lastLap=0;lapCount=0;$('startBtn').textContent='▶ Start';$('status').textContent='READY';$('lapBtn').disabled=true;draw();renderLaps()}
+  function renderLaps(){const list=$('lapList');list.innerHTML='';if(!lapCount){const li=document.createElement('li');li.className='empty-row';const span=document.createElement('span');span.className='empty';span.style.gridColumn='1/-1';span.style.textAlign='center';span.textContent='Your lap times will appear here.';li.append(span);return}laps.forEach((lap,i)=>{const li=document.createElement('li');[String(laps.length-i).padStart(2,'0'),lap.split('|')[0],lap.split('|')[1]].forEach(v=>{const s=document.createElement('span');s.textContent=v;li.append(s)});list.append(li)})}
+  let laps=[];
+  $('startBtn').addEventListener('click',start);
+  $('resetBtn').addEventListener('click',reset);
+  $('lapBtn').addEventListener('click',()=>{if(!running)return;const now=elapsed+performance.now()-startedAt,lap=now-lastLap;lastLap=now;lapCount++;laps.unshift(`${format(lap).h}:${format(lap).m}:${format(lap).s}.${format(lap).cs}|${format(now).h}:${format(now).m}:${format(now).s}.${format(now).cs}`);renderLaps()});
+  $('clearLaps').addEventListener('click',()=>{laps=[];lapCount=0;lastLap=0;renderLaps()});
+  draw();
+
+  const factors={ms:0.001,s:1,min:60,h:3600,day:86400,week:604800};
+  const names={ms:'milliseconds',s:'seconds',min:'minutes',h:'hours',day:'days',week:'weeks'};
+  const amount=$('amount'),from=$('fromUnit'),to=$('toUnit');let currentResult='';
+  function convert(){const raw=amount.value;if(raw.trim()===''){currentResult='';$('resultValue').textContent='Enter an amount';return}const n=Number(raw);if(!Number.isFinite(n)||n<0){currentResult='';$('resultValue').textContent='Enter a valid non-negative number';return}const value=n*factors[from.value]/factors[to.value];const rounded=Number(value.toPrecision(12));const formatted=new Intl.NumberFormat(undefined,{maximumFractionDigits:10}).format(rounded);currentResult=`${formatted} ${names[to.value]}`;$('resultValue').textContent=currentResult}
+  [amount,from,to].forEach(el=>el.addEventListener('input',convert));
+  $('swapBtn').addEventListener('click',()=>{const old=from.value;from.value=to.value;to.value=old;convert()});
+  $('copyBtn').addEventListener('click',async()=>{if(!currentResult)return;const btn=$('copyBtn');try{await navigator.clipboard.writeText(currentResult);btn.textContent='✓ Copied!'}catch(e){const ta=document.createElement('textarea');ta.value=currentResult;document.body.append(ta);ta.select();document.execCommand('copy');ta.remove();btn.textContent='✓ Copied!'}setTimeout(()=>btn.textContent='▣ Copy result',1400)});
+  $('resetConverter').addEventListener('click',()=>{amount.value='90';from.value='s';to.value='min';convert()});
+  document.querySelectorAll('.chip').forEach(chip=>chip.addEventListener('click',()=>{amount.value=chip.dataset.value;from.value=chip.dataset.from;to.value=chip.dataset.to;convert()}));
+  convert();
+})();
+</script>
+</body>
+</html>
